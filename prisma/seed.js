@@ -1,7 +1,7 @@
 import "dotenv/config";
 import bcrypt from "bcrypt";
 import { prisma } from "../src/db.js";
-const passwordHash = await bcrypt.hash("Admin", 12);
+const passwordHash = await bcrypt.hash("Admin123", 12);
 const admin = await prisma.user.findUnique({ where: { email: "admin@hesias.fr" } });
 if (!admin) {
   await prisma.user.create({ data: { email: "admin@hesias.fr", role: "ADMIN", passwordHash } });
