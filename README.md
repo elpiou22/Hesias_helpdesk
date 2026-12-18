@@ -1,18 +1,22 @@
 # Hesias Helpdesk
 
-Application de support en Node.js 24, JavaScript, Express, EJS, Prisma SQLite et Socket.IO.
+Pensez à créer le .env en se basant sur le .env.example
 
 ```powershell
 npm install
-Copy-Item .env.example .env
 npx prisma generate
 npx prisma migrate deploy
 npm run seed
 npm run dev
 ```
 
-Ouvrir http://localhost:3000. Remplacer le secret JWT dans `.env` avant toute utilisation réelle.
+http://localhost:3000
 
-Comptes de démonstration : `admin@hesias.dev`, `tech@hesias.dev`, `user@hesias.dev`. Mot de passe : `DemoDemo123`.
+Comptes: 
+- `admin@hesias.fr`
+- `laurent@hesias.fr`
+- `kevin@hesias.fr`
 
-Les données sont dans le fichier SQLite local défini par `DATABASE_URL`.
+Mot de passe : 
+- `Admin`
+
