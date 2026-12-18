@@ -2,23 +2,20 @@ import "dotenv/config";
 import bcrypt from "bcrypt";
 import { prisma } from "../src/db.js";
 const passwordHash = await bcrypt.hash("Admin", 12);
-for (const [email, role] of [
-  ["admin@hesias.fr", "ADMIN"],
-  ["laurent@hesias.fr", "TECH"],
-  ["kevin@hesias.fr", "USER"],
-]) {
-  await prisma.user.upsert({
-    where: { email },
-    update: {},
-    create: { email, role, passwordHash },
-  });
+const admin = await prisma.user.findUnique({ where: { email: "admin@hesias.fr" } });
+if (!admin) {
+  await prisma.user.create({ data: { email: "admin@hesias.fr", role: "ADMIN", passwordHash } });
 }
-const user = await prisma.user.findUniqueOrThrow({
-  where: { email: "kevin@hesias.fr" },
-});
-const tech = await prisma.user.findUniqueOrThrow({
-  where: { email: "laurent@hesias.fr" },
-});
+
+let tech = await prisma.user.findUnique({ where: { email: "laurent@hesias.fr" } });
+if (!tech) {
+  tech = await prisma.user.create({ data: { email: "laurent@hesias.fr", role: "TECH", passwordHash } });
+}
+
+let user = await prisma.user.findUnique({ where: { email: "kevin@hesias.fr" } });
+if (!user) {
+  user = await prisma.user.create({ data: { email: "kevin@hesias.fr", role: "USER", passwordHash } });
+}
 
 if ((await prisma.ticket.count()) === 0) {
   await prisma.ticket.create({

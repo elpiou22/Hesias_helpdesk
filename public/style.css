@@ -26,6 +26,10 @@ header a {
   margin: 20px 0;
 }
 
+[hidden] {
+  display: none;
+}
+
 label {
   display: flex;
   flex-direction: column;

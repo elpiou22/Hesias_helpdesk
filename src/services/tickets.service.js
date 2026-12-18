@@ -19,21 +19,33 @@ export async function listTickets(user, statut) {
     where.statut = statut;
   }
 
-  const tickets = await prisma.ticket.findMany({
-    where,
-    include: { _count: { select: { comments: true } } },
-    orderBy: { createdAt: "asc" },
-  });
   if (user.role === "USER") {
-    return tickets;
+    return prisma.ticket.findMany({
+      where,
+      include: { _count: { select: { comments: true } } },
+      orderBy: { createdAt: "asc" },
+    });
   }
-  const priority = { HAUTE: 0, NORMALE: 1, BASSE: 2 };
-  return tickets.sort(
-    (a, b) =>
-      Number(a.technicienId !== null) - Number(b.technicienId !== null) ||
-      priority[a.priorite] - priority[b.priorite] ||
-      a.createdAt.getTime() - b.createdAt.getTime(),
-  );
+
+  const tickets = [];
+  const priorites = ["HAUTE", "NORMALE", "BASSE"];
+
+  for (const assigne of [false, true]) {
+    for (const priorite of priorites) {
+      const groupe = await prisma.ticket.findMany({
+        where: {
+          ...where,
+          priorite,
+          technicienId: assigne ? { not: null } : null,
+        },
+        include: { _count: { select: { comments: true } } },
+        orderBy: { createdAt: "asc" },
+      });
+      tickets.push(...groupe);
+    }
+  }
+
+  return tickets;
 }
 export async function getTicket(id, user) {
   const ticket = await prisma.ticket.findUnique({

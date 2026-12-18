@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
-import { ZodError } from "zod";
 import { authSchema } from "../schemas/auth.schema.js";
 import { login, register, signToken } from "../services/auth.service.js";
 import { HttpError } from "../HttpError.js";
@@ -32,19 +31,20 @@ router.get("/register", (_req, res) =>
  * Connecte l'utilisateur et crée son cookie.
  */
 router.post("/login", limiter, async (req, res, next) => {
+  const result = authSchema.safeParse(req.body);
+
+  if (!result.success) {
+    return res.status(400).render("auth", {
+      mode: "login",
+      error: "Email ou mot de passe incorrect",
+    });
+  }
+
   try {
-    const { email, password } = authSchema.parse(req.body);
+    const { email, password } = result.data;
     const user = await login(email, password);
     return res.cookie("token", signToken(user.id), cookieOptions).redirect("/");
   } catch (error) {
-    if (error instanceof ZodError) {
-      return res
-        .status(400)
-        .render("auth", {
-          mode: "login",
-          error: "Email ou mot de passe incorrect",
-        });
-    }
     if (error instanceof HttpError) {
       return res
         .status(error.status)
@@ -58,19 +58,20 @@ router.post("/login", limiter, async (req, res, next) => {
  * Crée un compte et connecte l'utilisateur.
  */
 router.post("/register", limiter, async (req, res, next) => {
+  const result = authSchema.safeParse(req.body);
+
+  if (!result.success) {
+    return res.status(400).render("auth", {
+      mode: "register",
+      error: "Email invalide ou mot de passe trop court",
+    });
+  }
+
   try {
-    const { email, password } = authSchema.parse(req.body);
+    const { email, password } = result.data;
     const user = await register(email, password);
     return res.cookie("token", signToken(user.id), cookieOptions).redirect("/");
   } catch (error) {
-    if (error instanceof ZodError) {
-      return res
-        .status(400)
-        .render("auth", {
-          mode: "register",
-          error: "Email invalide ou mot de passe trop court",
-        });
-    }
     if (error?.code === "P2002") {
       return res
         .status(409)

@@ -2,12 +2,13 @@
 
 <h1><%= ticket.titre %></h1>
 <p><%= ticket.description %></p>
-<p>Statut : <%= ticket.statut %> — Priorité : <%= ticket.priorite %></p>
+<p>Statut : <span id="statut"><%= ticket.statut %></span> — Priorité : <%= ticket.priorite %></p>
 <p>
   Auteur : <%= ticket.auteur.email %> —
-  Technicien : <%= ticket.technicien?.email ?? 'Non assigné' %>
+  Technicien : <span id="technicien"><% if (ticket.technicien) { %><%= ticket.technicien.email %><% } else { %>Non assigné<% } %></span>
 </p>
 
+<div id="actions" data-role="<%= user.role %>" data-user-id="<%= user.id %>">
 <% if (user.role !== 'USER' && ['OUVERT', 'EN_COURS'].includes(ticket.statut)) { %>
   <form method="post" action="/tickets/<%= ticket.id %>/status">
     <button name="assigner" value="true">Prendre en charge</button>
@@ -16,12 +17,11 @@
 
 <% if (user.role !== 'USER' && ['EN_COURS', 'RESOLU'].includes(ticket.statut)) { %>
   <form method="post" action="/tickets/<%= ticket.id %>/status">
-    <button
-      name="statut"
-      value="<%= ticket.statut === 'EN_COURS' ? 'RESOLU' : 'FERME' %>"
-    >
-      <%= ticket.statut === 'EN_COURS' ? 'Résoudre' : 'Fermer' %>
-    </button>
+    <% if (ticket.statut === 'EN_COURS') { %>
+      <button name="statut" value="RESOLU">Résoudre</button>
+    <% } else { %>
+      <button name="statut" value="FERME">Fermer</button>
+    <% } %>
   </form>
 <% } %>
 
@@ -30,9 +30,11 @@
     <button name="statut" value="OUVERT">Rouvrir</button>
   </form>
 <% } %>
+</div>
 
 <h2>Commentaires</h2>
 
+<div id="comments">
 <% for (const comment of ticket.comments) { %>
   <article>
     <strong><%= comment.auteur.email %></strong> —
@@ -40,9 +42,9 @@
     <p><%= comment.texte %></p>
   </article>
 <% } %>
+</div>
 
-<% if (ticket.statut !== 'FERME') { %>
-  <form method="post" action="/tickets/<%= ticket.id %>/comments" class="stack">
+  <form method="post" action="/tickets/<%= ticket.id %>/comments" class="stack" id="comment-form" <% if (ticket.statut === 'FERME') { %>hidden<% } %>>
     <label>
       Réponse
       <textarea name="texte" required maxlength="5000"></textarea>
@@ -50,7 +52,6 @@
 
     <button>Envoyer</button>
   </form>
-<% } %>
 
 <p id="live-message" data-ticket="<%= ticket.id %>"></p>
 
