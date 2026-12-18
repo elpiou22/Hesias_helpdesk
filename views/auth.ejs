@@ -1,0 +1,29 @@
+<%- include('partials/header') %>
+
+<h1><%= mode === 'login' ? 'Connexion' : 'Créer un compte' %></h1>
+
+<% if (error) { %>
+  <p class="error"><%= error %></p>
+<% } %>
+
+<form method="post" action="/<%= mode %>" class="stack">
+  <label>
+    Email
+    <input type="email" name="email" required>
+  </label>
+
+  <label>
+    Mot de passe
+    <input type="password" name="password" minlength="8" required>
+  </label>
+
+  <button>Valider</button>
+</form>
+
+<p>
+  <a href="/<%= mode === 'login' ? 'register' : 'login' %>">
+    <%= mode === 'login' ? 'Créer un compte' : 'Se connecter' %>
+  </a>
+</p>
+
+<%- include('partials/footer') %>

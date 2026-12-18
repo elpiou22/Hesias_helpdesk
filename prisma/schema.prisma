@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+  output = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  USER
+  TECH
+  ADMIN
+}
+enum Priorite {
+  BASSE
+  NORMALE
+  HAUTE
+}
+enum Statut {
+  OUVERT
+  EN_COURS
+  RESOLU
+  FERME
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  email String @unique
+  passwordHash String
+  role Role @default(USER)
+  createdAt DateTime @default(now())
+  tickets Ticket[] @relation("Auteur")
+  assignes Ticket[] @relation("Technicien")
+  comments Comment[]
+}
+
+model Ticket {
+  id Int @id @default(autoincrement())
+  titre String
+  description String
+  priorite Priorite @default(NORMALE)
+  statut Statut @default(OUVERT)
+  auteurId Int
+  auteur User @relation("Auteur", fields: [auteurId], references: [id], onDelete: Cascade)
+  technicienId Int?
+  technicien User? @relation("Technicien", fields: [technicienId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  comments Comment[]
+}
+
+model Comment {
+  id Int @id @default(autoincrement())
+  texte String
+  auteurId Int
+  auteur User @relation(fields: [auteurId], references: [id], onDelete: Cascade)
+  ticketId Int
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}

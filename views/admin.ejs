@@ -1,0 +1,37 @@
+<%- include('partials/header') %>
+
+<h1>Comptes</h1>
+
+<table>
+  <tr>
+    <th>Email</th>
+    <th>Rôle</th>
+    <th>Actions</th>
+  </tr>
+
+  <% for (const account of users) { %>
+    <tr>
+      <td><%= account.email %></td>
+      <td><%= account.role %></td>
+      <td>
+        <form method="post" action="/admin/users/<%= account.id %>/role">
+          <select name="role">
+            <% for (const role of ['USER', 'TECH', 'ADMIN']) { %>
+              <option <%= role === account.role ? 'selected' : '' %>>
+                <%= role %>
+              </option>
+            <% } %>
+          </select>
+
+          <button>Modifier</button>
+        </form>
+
+        <form method="post" action="/admin/users/<%= account.id %>/delete">
+          <button>Supprimer</button>
+        </form>
+      </td>
+    </tr>
+  <% } %>
+</table>
+
+<%- include('partials/footer') %>

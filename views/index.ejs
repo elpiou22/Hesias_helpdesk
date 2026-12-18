@@ -1,0 +1,76 @@
+<%- include('partials/header') %>
+
+<h1>Tickets</h1>
+
+<form method="post" action="/tickets" class="stack">
+  <h2>Ouvrir un ticket</h2>
+
+  <label>
+    Titre
+    <input name="titre" maxlength="150" required>
+  </label>
+
+  <label>
+    Description
+    <textarea name="description" maxlength="5000" required></textarea>
+  </label>
+
+  <label>
+    Priorité
+    <select name="priorite">
+      <option>NORMALE</option>
+      <option>BASSE</option>
+      <option>HAUTE</option>
+    </select>
+  </label>
+
+  <button>Créer le ticket</button>
+</form>
+
+<form method="get">
+  <label>
+    Statut
+    <select name="status">
+      <option value="">Tous</option>
+
+      <% for (const s of ['OUVERT', 'EN_COURS', 'RESOLU', 'FERME']) { %>
+        <option value="<%= s %>" <%= statut === s ? 'selected' : '' %>>
+          <%= s %>
+        </option>
+      <% } %>
+    </select>
+  </label>
+
+  <button>Filtrer</button>
+</form>
+
+<table>
+  <thead>
+    <tr>
+      <th>Titre</th>
+      <th>Statut</th>
+      <th>Priorité</th>
+      <th>Commentaires</th>
+      <th>Assigné</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% for (const t of tickets) { %>
+      <tr>
+        <td><a href="/tickets/<%= t.id %>"><%= t.titre %></a></td>
+        <td><%= t.statut %></td>
+        <td><%= t.priorite %></td>
+        <td><%= t._count.comments %></td>
+        <td><%= t.technicienId ? 'Oui' : 'Non' %></td>
+      </tr>
+    <% } %>
+  </tbody>
+</table>
+
+<p id="live-message"></p>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/live.js"></script>
+
+<%- include('partials/footer') %>

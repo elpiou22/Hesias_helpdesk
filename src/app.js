@@ -1,0 +1,24 @@
+import express from "express";
+import cookieParser from "cookie-parser";
+import { router as authRouter } from "./routes/auth.routes.js";
+import { router as siteRouter } from "./routes/site.routes.js";
+import { router as apiRouter } from "./routes/api.routes.js";
+import { router as adminRouter } from "./routes/admin.routes.js";
+import { loadUser, requireAuth } from "./middlewares/auth.js";
+import { notFound, errorHandler } from "./middlewares/errors.js";
+
+export const app = express();
+app.set("view engine", "ejs");
+app.set("views", "views");
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+app.use(cookieParser());
+app.use(express.static("public"));
+app.use(loadUser);
+app.use("/", authRouter);
+app.use(requireAuth);
+app.use("/api/tickets", apiRouter);
+app.use("/admin", adminRouter);
+app.use("/", siteRouter);
+app.use(notFound);
+app.use(errorHandler);
